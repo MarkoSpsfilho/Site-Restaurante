@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Byte Burger — Cardápio Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       TOKENS & RESET
+    ========================================================= */
+    :root {
+      --bg:           #faf7f2;
+      --surface:      #ffffff;
+      --surface2:     #f3ede3;
+      --accent:       #e8330a;
+      --accent2:      #f5a623;
+      --text:         #1a1208;
+      --text-muted:   #7a6f5e;
+      --border:       #e4ddd0;
+      --price:        #e8330a;
+      --badge-bg:     #fff3e0;
+      --badge-text:   #b45309;
+      --shadow:       0 4px 24px rgba(26,18,8,.10);
+      --shadow-card:  0 2px 16px rgba(26,18,8,.08);
+      --radius:       18px;
+      --radius-sm:    10px;
+      --font-display: 'Bebas Neue', sans-serif;
+      --font-body:    'DM Sans', sans-serif;
+      --header-h:     72px;
+    }
+    [data-theme="dark"] {
+      --bg:           #0f0c08;
+      --surface:      #1c1710;
+      --surface2:     #261f15;
+      --accent:       #ff4a20;
+      --accent2:      #f5a623;
+      --text:         #f5efe3;
+      --text-muted:   #9e9080;
+      --border:       #2e2618;
+      --price:        #ff6340;
+      --badge-bg:     #2a1f0a;
+      --badge-text:   #f5a623;
+      --shadow:       0 4px 32px rgba(0,0,0,.5);
+      --shadow-card:  0 2px 20px rgba(0,0,0,.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      transition: background .35s, color .35s;
+      min-height: 100vh;
+    }
+    img { display: block; width: 100%; }
+    a { text-decoration: none; color: inherit; }
+
+    /* =========================================================
+       HEADER
+    ========================================================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: background .35s, border-color .35s;
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--accent);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(232,51,10,.35);
+    }
+    .logo-text-group { line-height: 1; }
+    .logo-name {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      letter-spacing: .04em;
+      color: var(--text);
+      transition: color .35s;
+    }
+    .logo-name span { color: var(--accent); }
+    .logo-slogan {
+      font-size: .72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .header-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    /* Dark mode toggle */
+    .theme-toggle {
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      padding: 6px 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all .25s;
+      white-space: nowrap;
+    }
+    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-toggle .icon { font-size: 1rem; transition: transform .4s; }
+    [data-theme="dark"] .theme-toggle .icon { transform: rotate(180deg); }
+
+    /* =========================================================
+       HERO BANNER
+    ========================================================= */
+    .hero {
+      background: var(--accent);
+      background-image:
+        radial-gradient(ellipse 60% 80% at 80% 50%, rgba(245,166,35,.55) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 10% 80%, rgba(0,0,0,.18) 0%, transparent 60%);
+      padding: 52px 20px 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(45deg, transparent, transparent 24px, rgba(255,255,255,.04) 24px, rgba(255,255,255,.04) 25px);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.35);
+      color: #fff;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 8vw, 5.5rem);
+      color: #fff;
+      letter-spacing: .04em;
+      line-height: .95;
+      text-shadow: 0 4px 24px rgba(0,0,0,.25);
+    }
+    .hero h1 em { color: var(--accent2); font-style: normal; }
+    .hero-sub {
+      color: rgba(255,255,255,.85);
+      margin-top: 14px;
+      font-size: 1rem;
+      font-weight: 400;
+    }
+    .hero-emoji { font-size: 3rem; margin-bottom: 12px; display: block; animation: float 3s ease-in-out infinite; }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    /* =========================================================
+       FILTER BAR
+    ========================================================= */
+    .filter-bar {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      position: sticky;
+      top: var(--header-h);
+      z-index: 90;
+      transition: background .35s, border-color .35s;
+    }
+    .filter-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .filter-inner::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      flex-shrink: 0;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      padding: 8px 20px;
+      font-family: var(--font-body);
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all .22s;
+      white-space: nowrap;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--bg); }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(232,51,10,.35);
+    }
+
+    /* =========================================================
+       MAIN CONTENT
+    ========================================================= */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    /* Section heading */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+      margin-top: 48px;
+    }
+    .section-heading:first-child { margin-top: 0; }
+    .section-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--accent);
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(232,51,10,.28);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 2.4rem;
+      letter-spacing: .04em;
+      color: var(--text);
+      line-height: 1;
+    }
+    .section-divider {
+      flex: 1;
+      height: 1.5px;
+      background: var(--border);
+    }
+
+    /* Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform .25s, box-shadow .25s, background .35s, border-color .35s;
+      display: flex;
+      flex-direction: column;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(26,18,8,.14);
+    }
+    [data-theme="dark"] .card:hover {
+      box-shadow: 0 8px 32px rgba(0,0,0,.55);
+    }
+    .card-img-wrap {
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      background: var(--surface2);
+      position: relative;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .4s ease;
+    }
+    .card:hover .card-img-wrap img { transform: scale(1.06); }
+    .card-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 50px;
+      border: 1px solid rgba(245,166,35,.25);
+    }
+    .card-body {
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-name {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      letter-spacing: .04em;
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+    .card-desc {
+      font-size: .83rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      flex: 1;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--border);
+    }
+    .card-price {
+      font-family: var(--font-display);
+      font-size: 1.55rem;
+      letter-spacing: .04em;
+      color: var(--price);
+    }
+    .card-price sup { font-size: .85rem; vertical-align: super; margin-right: 1px; }
+    .card-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-family: var(--font-body);
+      font-size: .8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+      letter-spacing: .04em;
+    }
+    .card-btn:hover { background: #c42a07; transform: scale(1.04); }
+    .card-btn:active { transform: scale(.97); }
+
+    /* Hidden cards */
+    .card.hidden {
+      display: none;
+    }
+
+    /* =========================================================
+       EMPTY STATE
+    ========================================================= */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      display: none;
+    }
+    .empty-state .emoji { font-size: 3rem; margin-bottom: 12px; }
+
+    /* =========================================================
+       FOOTER
+    ========================================================= */
+    footer {
+      background: var(--surface);
+      border-top: 1.5px solid var(--border);
+      transition: background .35s, border-color .35s;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px 32px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 32px;
+    }
+    .footer-col h3 {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      letter-spacing: .06em;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .footer-col p, .footer-col a {
+      font-size: .88rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      transition: color .2s;
+    }
+    .footer-col a:hover { color: var(--accent); }
+    .social-links { display: flex; flex-direction: column; gap: 6px; }
+    .social-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .social-link:hover { color: var(--accent); }
+    .social-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      flex-shrink: 0;
+      transition: background .2s, border-color .2s;
+    }
+    .social-link:hover .social-icon { background: var(--accent); border-color: var(--accent); }
+    .footer-bottom {
+      border-top: 1.5px solid var(--border);
+      padding: 16px 20px;
+      text-align: center;
+      font-size: .78rem;
+      color: var(--text-muted);
+    }
+    .footer-bottom span { color: var(--accent); font-weight: 700; }
+
+    /* =========================================================
+       TOAST (pedido adicionado)
+    ========================================================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: .9rem;
+      font-weight: 600;
+      box-shadow: 0 6px 24px rgba(0,0,0,.25);
+      z-index: 999;
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* =========================================================
+       RESPONSIVE
+    ========================================================= */
+    @media (max-width: 768px) {
+      .logo-slogan { display: none; }
+      .logo-name { font-size: 1.6rem; }
+      .footer-inner { grid-template-columns: 1fr; gap: 24px; }
+      .hero { padding: 36px 20px 32px; }
+      .section-title { font-size: 1.8rem; }
+    }
+    @media (max-width: 480px) {
+      .menu-grid { grid-template-columns: 1fr; }
+      .card-img-wrap { aspect-ratio: 16/9; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     HEADER
+============================================================ -->
+<header>
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <div class="logo-icon">🍔</div>
+      <div class="logo-text-group">
+        <div class="logo-name"><span>Byte</span> Burger</div>
+        <div class="logo-slogan">🔥 Sabor que compila direto na boca</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+        <span class="icon">☀️</span>
+        <span class="label">Tema</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================================================
+     HERO
+============================================================ -->
+<section class="hero">
+  <span class="hero-emoji">🍔</span>
+  <div class="hero-tag">Cardápio Digital 2025</div>
+  <h1>SABOR QUE<br/><em>PROCESSA</em><br/>RÁPIDO</h1>
+  <p class="hero-sub">Feito na hora, com ingredientes frescos e muito capricho.</p>
+</section>
+
+<!-- ============================================================
+     FILTER BAR
+============================================================ -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <button class="filter-btn active" data-filter="all">🍽️ Todos</button>
+    <button class="filter-btn" data-filter="lanches">🍔 Lanches</button>
+    <button class="filter-btn" data-filter="bebidas">🥤 Bebidas</button>
+    <button class="filter-btn" data-filter="sobremesas">🍨 Sobremesas</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN / CARDÁPIO
+============================================================ -->
+<main>
+
+  <!-- LANCHES -->
+  <div class="section-heading" id="lanches">
+    <div class="section-icon">🍔</div>
+    <h2 class="section-title">LANCHES</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="menu-grid">
+
+    <article class="card" data-category="lanches">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80" alt="Byte Classic" loading="lazy" />
+        <span class="card-badge">⭐ Mais Pedido</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Byte Classic</h3>
+        <p class="card-desc">Pão brioche, hambúrguer artesanal 180g, queijo cheddar derretido, alface crocante, tomate e molho da casa.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>28,90</span>
+          <button class="card-btn" onclick="addToast('Byte Classic')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="lanches">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=600&q=80" alt="Double Core" loading="lazy" />
+        <span class="card-badge">🔥 Especial</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Double Core</h3>
+        <p class="card-desc">Dois smash burgers 120g, duplo cheddar, bacon crocante, cebola caramelizada e maionese de alho defumado.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>39,90</span>
+          <button class="card-btn" onclick="addToast('Double Core')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="lanches">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1520072959219-c595dc870360?w=600&q=80" alt="Chicken 404" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Chicken 404</h3>
+        <p class="card-desc">Filé de frango empanado crocante, queijo suíço, mix de folhas, picles artesanal e molho ranch picante.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>32,90</span>
+          <button class="card-btn" onclick="addToast('Chicken 404')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="lanches">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?w=600&q=80" alt="Veggie.exe" loading="lazy" />
+        <span class="card-badge">🌱 Vegano</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Veggie.exe</h3>
+        <p class="card-desc">Hambúrguer de grão-de-bico e ervas, queijo vegano, guacamole fresco, rúcula e tomate seco.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>30,90</span>
+          <button class="card-btn" onclick="addToast('Veggie.exe')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="lanches">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1554080353-a576cf803bda?w=600&q=80" alt="Bacon Overflow" loading="lazy" />
+        <span class="card-badge">🔥 Hot</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Bacon Overflow</h3>
+        <p class="card-desc">Blend angus 200g, três fatias de bacon, queijo gouda, jalapeño grelhado e maionese defumada.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>42,90</span>
+          <button class="card-btn" onclick="addToast('Bacon Overflow')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="lanches">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=600&q=80" alt="Kids.js" loading="lazy" />
+        <span class="card-badge">👶 Kids</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Kids.js</h3>
+        <p class="card-desc">Mini burguer 80g, queijo prato derretido, ketchup, maionese e batatinha frita pequena inclusa.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>19,90</span>
+          <button class="card-btn" onclick="addToast('Kids.js')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- BEBIDAS -->
+  <div class="section-heading" id="bebidas">
+    <div class="section-icon">🥤</div>
+    <h2 class="section-title">BEBIDAS</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="menu-grid">
+
+    <article class="card" data-category="bebidas">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1570831739435-6601aa3fa4fb?w=600&q=80" alt="Milkshake Nutella" loading="lazy" />
+        <span class="card-badge">⭐ Favorito</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Shake Nutella</h3>
+        <p class="card-desc">Sorvete de creme, leite integral, Nutella, chantilly e calda de chocolate. 400ml.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>22,90</span>
+          <button class="card-btn" onclick="addToast('Shake Nutella')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="bebidas">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1629203851122-3726ecdf080e?w=600&q=80" alt="Limonada Turbo" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Limonada Turbo</h3>
+        <p class="card-desc">Limonada cremosa com leite condensado, hortelã e gelo quebrado. 500ml.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>14,90</span>
+          <button class="card-btn" onclick="addToast('Limonada Turbo')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="bebidas">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1534353341079-6609943e6c2c?w=600&q=80" alt="Refri Lata" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Refri Gelado</h3>
+        <p class="card-desc">Coca-Cola, Guaraná Antarctica ou Sprite. Lata 350ml bem geladinha.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>7,90</span>
+          <button class="card-btn" onclick="addToast('Refri Gelado')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="bebidas">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1546173159-315724a31696?w=600&q=80" alt="Suco Natural" loading="lazy" />
+        <span class="card-badge">🌿 Natural</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Suco Natural</h3>
+        <p class="card-desc">Laranja, maracujá, melancia ou abacaxi com hortelã. Feito na hora, sem conservantes. 400ml.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>11,90</span>
+          <button class="card-btn" onclick="addToast('Suco Natural')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- SOBREMESAS -->
+  <div class="section-heading" id="sobremesas">
+    <div class="section-icon">🍨</div>
+    <h2 class="section-title">SOBREMESAS</h2>
+    <div class="section-divider"></div>
+  </div>
+  <div class="menu-grid">
+
+    <article class="card" data-category="sobremesas">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&q=80" alt="Sundae Debug" loading="lazy" />
+        <span class="card-badge">⭐ Hit</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Sundae Debug</h3>
+        <p class="card-desc">Duas bolas de sorvete de baunilha, calda quente de chocolate, amendoim crocante e chantilly.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>18,90</span>
+          <button class="card-btn" onclick="addToast('Sundae Debug')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="sobremesas">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=600&q=80" alt="Cookie Stack" loading="lazy" />
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Cookie Stack</h3>
+        <p class="card-desc">Trio de cookies quentinhos com gotas de chocolate, recheio de creme de avelã e sorvete de creme.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>21,90</span>
+          <button class="card-btn" onclick="addToast('Cookie Stack')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="card" data-category="sobremesas">
+      <div class="card-img-wrap">
+        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80" alt="Brownie Runtime" loading="lazy" />
+        <span class="card-badge">🔥 Novo</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-name">Brownie Runtime</h3>
+        <p class="card-desc">Brownie de chocolate belga morno, sorvete de creme, calda de caramelo salgado e flor de sal.</p>
+        <div class="card-footer">
+          <span class="card-price"><sup>R$</sup>24,90</span>
+          <button class="card-btn" onclick="addToast('Brownie Runtime')">+ Pedir</button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="empty-state" id="emptyState">
+    <div class="emoji">😅</div>
+    <p>Nenhum item encontrado nessa categoria.</p>
+  </div>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+============================================================ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h3>📍 Onde Estamos</h3>
+      <p>Rua das Linhas de Código, 404<br/>Vila Algorítmica — São Paulo/SP<br/>CEP: 01010-404</p>
+    </div>
+    <div class="footer-col">
+      <h3>🕐 Horários</h3>
+      <p>
+        Segunda a Sexta<br/><strong>11h às 23h</strong><br/><br/>
+        Sáb, Dom e Feriados<br/><strong>11h às 00h</strong>
+      </p>
+    </div>
+    <div class="footer-col">
+      <h3>📲 Fale Conosco</h3>
+      <div class="social-links">
+        <a href="https://wa.me/5511999999999" class="social-link" target="_blank">
+          <div class="social-icon">💬</div>
+          <span>(11) 9 9999-9999 — WhatsApp</span>
+        </a>
+        <a href="#" class="social-link">
+          <div class="social-icon">📸</div>
+          <span>@byteburger.sp</span>
+        </a>
+        <a href="#" class="social-link">
+          <div class="social-icon">🎵</div>
+          <span>@byteburger</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    © 2025 <span>Byte Burger</span> — Todos os direitos reservados. Desenvolvido com 💛 e muito JavaScript.
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+  /* ---------- Dark Mode ---------- */
+  const html = document.documentElement;
+  const toggleBtn = document.getElementById('themeToggle');
+  const icon = toggleBtn.querySelector('.icon');
+
+  // Persiste preferência
+  const saved = localStorage.getItem('bb-theme');
+  if (saved) html.setAttribute('data-theme', saved);
+  updateIcon();
+
+  toggleBtn.addEventListener('click', () => {
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    const next = isDark ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('bb-theme', next);
+    updateIcon();
+  });
+
+  function updateIcon() {
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    icon.textContent = isDark ? '🌙' : '☀️';
+  }
+
+  /* ---------- Filter ---------- */
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.card');
+  const emptyState = document.getElementById('emptyState');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      let visible = 0;
+      cards.forEach(card => {
+        const match = filter === 'all' || card.dataset.category === filter;
+        card.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      emptyState.style.display = visible === 0 ? 'block' : 'none';
+    });
+  });
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  function addToast(name) {
+    const toast = document.getElementById('toast');
+    toast.textContent = `✅ ${name} adicionado ao pedido!`;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
